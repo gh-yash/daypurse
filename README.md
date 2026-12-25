@@ -13,9 +13,10 @@ No internet permission. No accounts, ads or analytics. Your data never leaves yo
 
 [Features](#features) · [Privacy](#privacy) · [Build](#build) · [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md)
 
-<!-- Store badges: add once the listings are live.
-[<img src="https://fdroid.gitlab.io/artwork/badge/get-it-on.png" alt="Get it on F-Droid" height="80">](https://f-droid.org/packages/in.bizappz.daypurse/)
 [<img src="https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png" alt="Get it on Google Play" height="80">](https://play.google.com/store/apps/details?id=in.bizappz.daypurse)
+
+<!-- Add next to the Google Play badge once the F-Droid listing is live:
+[<img src="https://fdroid.gitlab.io/artwork/badge/get-it-on.png" alt="Get it on F-Droid" height="80">](https://f-droid.org/packages/in.bizappz.daypurse/)
 -->
 
 </div>
@@ -48,8 +49,8 @@ No internet permission. No accounts, ads or analytics. Your data never leaves yo
 
 | Where | What you get |
 |---|---|
+| [Google Play](https://play.google.com/store/apps/details?id=in.bizappz.daypurse) | DayPurse |
 | F-Droid | DayPurse (listing coming soon) |
-| Google Play | DayPurse (listing coming soon) |
 | [GitHub releases](https://github.com/gh-yash/daypurse/releases) | `DayPurse-<version>.apk` and `DayPurse-Lite-<version>.apk` |
 
 F-Droid installs the same APK, signed with the same key, as the GitHub release (it's
