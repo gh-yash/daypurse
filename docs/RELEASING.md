@@ -41,7 +41,7 @@ checks that the result is identical to the developer's signed APK (apart from th
 developer-signed APK. That means:
 
 - F-Droid and GitHub installs carry the same signature, so users can switch between them without reinstalling.
-- One signing key covers every channel, which also keeps things simple for Android's developer verification.
+- Google Play is the exception: it signs with its own key (see [Google Play](#4-google-play)).
 - If a release doesn't reproduce, F-Droid won't publish that version until it's fixed.
 
 What keeps the build reproducible:
@@ -65,9 +65,10 @@ Push the tag (`git push --follow-tags`), create a release from it, paste the cha
 First release only:
 
 - Create the app in Play Console with package `in.bizappz.daypurse`.
-- **Play App Signing: use your own key.** When asked for the app signing key, choose to upload your existing key
-  (Play Console walks you through exporting it from your keystore) instead of letting Google generate one. Then Play,
-  F-Droid and GitHub installs all share one signature. This can't be changed easily later.
+- **Play App Signing uses a key Google generated** (certificate SHA-256 `3a95fb48…77181993`), not ours
+  (`6ca2b6bf…b6c6277c`), so Play installs and GitHub or F-Droid installs can't update each other. The default can only
+  be changed before the first open testing or production release; after that Play offers just a key upgrade, which older
+  Android versions don't fully follow. Our key is the upload key for Play.
 - Store listing: copy the text from `fastlane/metadata/android/en-US/` and the images from its `images/` folder.
 - Privacy policy URL: `https://github.com/gh-yash/daypurse/blob/main/PRIVACY.md` (or a copy on bizappz.in).
 - Data safety: no data collected, no data shared.

@@ -31,8 +31,9 @@ import java.io.IOException
 
 /**
  * First launch only: restore a backup instead of setting up from scratch (e.g. after moving to a
- * new phone). Reminder and payment settings aren't part of a backup, so [FeatureIntroScreen] still
- * comes next.
+ * new phone, or switching between the Google Play version and the GitHub or F-Droid one, which
+ * can't update each other). Reminder and payment settings aren't part of a backup, so
+ * [FeatureIntroScreen] still comes next.
  */
 @Composable
 fun RestoreBackupButton(modifier: Modifier = Modifier) {

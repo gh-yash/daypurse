@@ -56,6 +56,10 @@ No internet permission. No accounts, ads or analytics. Your data never leaves yo
 F-Droid installs the same APK, signed with the same key, as the GitHub release (it's
 [reproducible](docs/RELEASING.md#reproducible-builds)), so you can switch between them without losing data.
 
+The Google Play version is signed with a different key, held by Google, so it and the GitHub or F-Droid version can't
+update each other. To switch, use *Settings → Export backup*, uninstall, install the other one and choose *Restore from
+a backup* on its first screen.
+
 **DayPurse Lite** is everything except payment spotting, so it never asks for notification access. In some
 countries, including India, Play Protect blocks installing apps that ask for notification access when the APK
 comes from a browser, chat app or file manager; Lite installs normally. It installs next to the full app; to move
