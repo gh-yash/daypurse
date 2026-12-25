@@ -18,6 +18,16 @@ import java.time.ZonedDateTime
 class ReminderScheduler(private val context: Context) {
     private val alarms = context.getSystemService(AlarmManager::class.java)
 
+    /** Makes the alarm match the reminder setting. */
+    fun apply(enabled: Boolean, minutesOfDay: Int) {
+        if (enabled) {
+            ensureChannel()
+            schedule(minutesOfDay)
+        } else {
+            cancel()
+        }
+    }
+
     fun schedule(minutesOfDay: Int) {
         alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, nextTrigger(minutesOfDay), pendingIntent())
     }

@@ -1,6 +1,5 @@
 package bizappz.daypurse.ui.settings
 
-import android.Manifest
 import bizappz.daypurse.ui.components.SectionTitle
 import bizappz.daypurse.ui.components.AppCard
 import bizappz.daypurse.ui.theme.swatch
@@ -17,10 +16,8 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.background
 import androidx.compose.animation.AnimatedVisibility
 import bizappz.daypurse.ui.components.AppSnackbarHost
-import android.os.Build
 import androidx.compose.ui.platform.LocalResources
 import bizappz.daypurse.ui.format.currentLocale
-import android.content.pm.PackageManager
 import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -45,8 +42,6 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TimePicker
-import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -73,18 +68,17 @@ import bizappz.daypurse.payments.PaymentListener
 import bizappz.daypurse.ui.activity.retentionLabel
 import bizappz.daypurse.ui.navigation.AppActions
 import bizappz.daypurse.ui.payments.PaymentSettingsViewModel
-import bizappz.daypurse.data.model.Budget
-import bizappz.daypurse.data.model.BudgetType
 import bizappz.daypurse.data.model.ThemeMode
 import bizappz.daypurse.security.AppLock
 import bizappz.daypurse.ui.appViewModel
 import bizappz.daypurse.ui.components.CurrencyPickerSheet
+import bizappz.daypurse.ui.components.ReminderTimeDialog
+import bizappz.daypurse.ui.components.rememberNotificationPermission
 import bizappz.daypurse.ui.format.LocalMoneyFormatter
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
-import java.util.Locale
 
 private enum class Dialog { NONE, LICENSES, THEME, TIME, IMPORT, RESET }
 
@@ -125,8 +119,8 @@ fun SettingsScreen(actions: AppActions, modifier: Modifier = Modifier) {
     val importJson = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) { pendingImport = uri; dialog = Dialog.IMPORT }
     }
-    val notificationPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-        val s = state ?: return@rememberLauncherForActivityResult
+    val turnOnReminder = rememberNotificationPermission { granted ->
+        val s = state ?: return@rememberNotificationPermission
         if (granted) vm.setReminder(true, s.settings.reminderMinutes)
     }
 
@@ -211,11 +205,7 @@ fun SettingsScreen(actions: AppActions, modifier: Modifier = Modifier) {
                 SettingsGroup(stringResource(R.string.settings_section_reminder)) {
                     SwitchRow(R.drawable.ic_notifications, stringResource(R.string.settings_reminder),
                         stringResource(R.string.settings_reminder_hint), settings.reminderEnabled) { on ->
-                        // Runtime notification permission exists only on Android 13+.
-                        val needsPermission = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-                            context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
-                        if (on && needsPermission) notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
-                        else vm.setReminder(on, settings.reminderMinutes)
+                        if (on) turnOnReminder() else vm.setReminder(false, settings.reminderMinutes)
                     }
                     AnimatedVisibility(settings.reminderEnabled) {
                         Column {
@@ -303,19 +293,11 @@ fun SettingsScreen(actions: AppActions, modifier: Modifier = Modifier) {
             confirmButton = { TextButton(onClick = { dialog = Dialog.NONE }) { Text(stringResource(R.string.action_cancel)) } },
         )
 
-        Dialog.TIME -> {
-            val picker = rememberTimePickerState(settings.reminderMinutes / 60, settings.reminderMinutes % 60)
-            AlertDialog(
-                onDismissRequest = { dialog = Dialog.NONE },
-                text = { TimePicker(picker) },
-                confirmButton = {
-                    TextButton(onClick = { vm.setReminder(true, picker.hour * 60 + picker.minute); dialog = Dialog.NONE }) {
-                        Text(stringResource(R.string.action_ok))
-                    }
-                },
-                dismissButton = { TextButton(onClick = { dialog = Dialog.NONE }) { Text(stringResource(R.string.action_cancel)) } },
-            )
-        }
+        Dialog.TIME -> ReminderTimeDialog(
+            settings.reminderMinutes,
+            onPick = { vm.setReminder(true, it); dialog = Dialog.NONE },
+            onDismiss = { dialog = Dialog.NONE },
+        )
 
         Dialog.IMPORT -> ConfirmDialog(
             title = stringResource(R.string.settings_import),

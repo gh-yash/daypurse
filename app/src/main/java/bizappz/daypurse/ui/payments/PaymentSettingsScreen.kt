@@ -1,28 +1,15 @@
 package bizappz.daypurse.ui.payments
 
-import android.Manifest
-import android.content.Intent
-import android.content.pm.PackageManager
-import android.os.Build
-import android.provider.Settings
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.material3.Button
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -36,10 +23,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
@@ -49,16 +33,14 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.drawable.toBitmap
-import androidx.core.net.toUri
-import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import bizappz.daypurse.R
 import bizappz.daypurse.domain.payments.PaymentParser.SourceKind
 import bizappz.daypurse.domain.payments.PaymentSource
-import bizappz.daypurse.payments.PaymentListener
 import bizappz.daypurse.ui.appViewModel
 import bizappz.daypurse.ui.components.AppCard
 import bizappz.daypurse.ui.components.SectionTitle
+import bizappz.daypurse.ui.components.rememberNotificationPermission
 
 /**
  * Turn payment spotting on or off, grant notification access, and pick which apps to read.
@@ -70,33 +52,10 @@ fun PaymentSettingsScreen(onBack: () -> Unit) {
     val context = LocalContext.current
     val vm = appViewModel { PaymentSettingsViewModel(it, context.applicationContext) }
     val settings by vm.settings.collectAsStateWithLifecycle()
-    var hasAccess by remember { mutableStateOf(PaymentListener.hasAccess(context)) }
-    LifecycleResumeEffect(Unit) {
-        hasAccess = PaymentListener.hasAccess(context)
-        settings?.let { if (it.paymentsEnabled) PaymentListener.sync(context, true) }
-        onPauseOrDispose { }
-    }
-    val notificationPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
-
-    fun openAccessSettings() {
-        val detail = Intent(Settings.ACTION_NOTIFICATION_LISTENER_DETAIL_SETTINGS)
-            .putExtra(Settings.EXTRA_NOTIFICATION_LISTENER_COMPONENT_NAME, PaymentListener.component(context).flattenToString())
-        runCatching { context.startActivity(detail) }.onFailure {
-            context.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
-        }
-    }
-
-    fun openAppInfo() = context.startActivity(
-        Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, "package:${context.packageName}".toUri()),
-    )
-
-    fun askToPost() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-            context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
-        ) {
-            notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
-        }
-    }
+    val hasAccess = rememberPaymentAccess(settings?.paymentsEnabled == true)
+    // One system prompt at a time: posting notifications first, then notification access.
+    val askForPermissions = rememberNotificationPermission { if (!hasAccess) openPaymentAccessSettings(context) }
+    val askToPost = rememberNotificationPermission { }
 
     Scaffold(
         topBar = {
@@ -120,14 +79,7 @@ fun PaymentSettingsScreen(onBack: () -> Unit) {
                     Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         Icon(painterResource(R.drawable.ic_notifications_active), null, tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(32.dp))
-                        Text(stringResource(R.string.payments_intro), style = MaterialTheme.typography.bodyLarge)
-                        Row(verticalAlignment = Alignment.Top) {
-                            Icon(painterResource(R.drawable.ic_lock), null, Modifier.size(18.dp).padding(top = 2.dp),
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                            Spacer(Modifier.width(8.dp))
-                            Text(stringResource(R.string.payments_privacy), style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        }
+                        PaymentDisclosure()
                     }
                 }
             }
@@ -136,27 +88,12 @@ fun PaymentSettingsScreen(onBack: () -> Unit) {
                 AppCard {
                     SwitchItem(stringResource(R.string.payments_switch), null, checked = on) { enable ->
                         vm.setEnabled(context, enable)
-                        if (enable) {
-                            askToPost()
-                            if (!hasAccess) openAccessSettings()
-                        }
+                        if (enable) askForPermissions()
                     }
                 }
             }
 
-            if (on && !hasAccess) {
-                item {
-                    ElevatedCard(colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)) {
-                        Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                            Text(stringResource(R.string.payments_access_title), style = MaterialTheme.typography.titleMedium)
-                            Text(stringResource(R.string.payments_access_text), style = MaterialTheme.typography.bodyMedium)
-                            Button(onClick = ::openAccessSettings) { Text(stringResource(R.string.payments_access_open)) }
-                            Text(stringResource(R.string.payments_restricted), style = MaterialTheme.typography.bodySmall)
-                            OutlinedButton(onClick = ::openAppInfo) { Text(stringResource(R.string.payments_app_info)) }
-                        }
-                    }
-                }
-            }
+            if (on && !hasAccess) item { PaymentAccessNeededCard() }
 
             if (on && hasAccess) {
                 item {
@@ -197,7 +134,7 @@ fun PaymentSettingsScreen(onBack: () -> Unit) {
                     Column(Modifier.padding(horizontal = 4.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(stringResource(R.string.payments_access_revoke), style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        OutlinedButton(onClick = ::openAccessSettings) { Text(stringResource(R.string.payments_access_open)) }
+                        OutlinedButton(onClick = { openPaymentAccessSettings(context) }) { Text(stringResource(R.string.payments_access_open)) }
                     }
                 }
             }

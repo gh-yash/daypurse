@@ -218,7 +218,6 @@ class BudgetSetupViewModel(
                 SetupMode.FIRST_RUN -> {
                     val id = engine.createBudget(f.toBudget(today).copy(isPrimary = true), today)
                     settings.setCurrency(f.currencyCode)
-                    settings.setOnboardingCompleted(true)
                     id
                 }
                 SetupMode.NEW_BUDGET -> engine.createBudget(f.toBudget(today), today)

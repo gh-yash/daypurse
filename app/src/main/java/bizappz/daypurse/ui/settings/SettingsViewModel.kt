@@ -66,12 +66,7 @@ class SettingsViewModel(
 
     fun setReminder(enabled: Boolean, minutes: Int) = viewModelScope.launch {
         settingsRepo.setReminder(enabled, minutes)
-        if (enabled) {
-            reminders.ensureChannel()
-            reminders.schedule(minutes)
-        } else {
-            reminders.cancel()
-        }
+        reminders.apply(enabled, minutes)
     }
 
     fun setAppLock(enabled: Boolean) = viewModelScope.launch {

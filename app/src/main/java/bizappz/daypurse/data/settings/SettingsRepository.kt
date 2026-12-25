@@ -75,14 +75,11 @@ class SettingsRepository(context: Context, private val log: ActivityLog) {
         if (code.isNullOrBlank()) it.remove(Keys.CURRENCY) else it[Keys.CURRENCY] = code
     }
     suspend fun setOnboardingCompleted(done: Boolean) = store.edit { it[Keys.ONBOARDED] = done }
-    suspend fun setReminder(enabled: Boolean, minutes: Int) {
-        store.edit {
+    suspend fun setReminder(enabled: Boolean, minutes: Int) =
+        set(SettingKey.REMINDER, if (enabled) "%02d:%02d".format(minutes / 60, minutes % 60) else false) {
             it[Keys.REMINDER] = enabled
             it[Keys.REMINDER_MIN] = minutes
         }
-        log.record(ActivityKind.SETTINGS, ActivityAction.CHANGED, subject = SettingKey.REMINDER.name,
-            detail = if (enabled) "%02d:%02d".format(minutes / 60, minutes % 60) else "false")
-    }
     suspend fun setReminderSkipIfLogged(on: Boolean) = set(SettingKey.REMINDER_SKIP, on) { it[Keys.REMINDER_SKIP] = on }
     suspend fun setAppLock(enabled: Boolean) = set(SettingKey.APP_LOCK, enabled) { it[Keys.APP_LOCK] = enabled }
     suspend fun setPaymentsEnabled(on: Boolean) = set(SettingKey.PAYMENTS, on) { it[Keys.PAYMENTS] = on }

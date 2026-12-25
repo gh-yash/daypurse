@@ -156,7 +156,7 @@ fun BudgetSetupScreen(
                 Text(
                     stringResource(
                         when (vm.mode) {
-                            SetupMode.FIRST_RUN -> R.string.setup_start
+                            SetupMode.FIRST_RUN -> R.string.action_next
                             SetupMode.NEW_BUDGET -> R.string.budget_create
                             SetupMode.EDIT -> R.string.action_save
                         },
@@ -173,6 +173,11 @@ fun BudgetSetupScreen(
                 .padding(horizontal = 16.dp),
         ) {
             if (isFirstRun) {
+                Text(
+                    stringResource(R.string.setup_headline),
+                    style = MaterialTheme.typography.headlineSmall,
+                    modifier = Modifier.padding(start = 8.dp, end = 8.dp, bottom = 8.dp),
+                )
                 Text(
                     stringResource(R.string.setup_intro),
                     style = MaterialTheme.typography.bodyLarge,

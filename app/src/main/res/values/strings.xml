@@ -17,6 +17,7 @@
     <string name="action_backspace">Backspace</string>
     <string name="action_undo">Undo</string>
     <string name="action_done">Done</string>
+    <string name="action_next">Next</string>
     <string name="action_more">More options</string>
 
     <!-- Days -->
@@ -35,8 +36,9 @@
     <!-- Budget setup -->
     <string name="setup_title_new">Set up your budget</string>
     <string name="setup_title_edit">Edit budget</string>
+    <string name="setup_headline">Know what you can spend today</string>
     <string name="setup_intro">Choose how much you want to spend and over what period. We\'ll split it into a daily limit that adjusts as you go.</string>
-    <string name="setup_private">Private: no account, no internet. Everything stays on this phone.</string>
+    <string name="setup_private">Works offline: no account, no ads, no tracking. Everything stays on this phone.</string>
     <string name="setup_restore">Restore from a backup</string>
     <string name="setup_period">Budget period</string>
     <string name="setup_amount">Budget amount</string>
@@ -65,6 +67,12 @@
     <string name="setup_preview_per_day">≈ %s per day</string>
     <string name="setup_prorated_hint">You\'re starting partway through, so this period gets a share of the full amount.</string>
     <string name="setup_start">Start budgeting</string>
+    <!-- Last step of first launch: optional features -->
+    <string name="intro_title">Make logging easier</string>
+    <string name="intro_text">Optional. You can change this any time in Settings.</string>
+    <string name="intro_payments_ready">All set. Choose which apps it reads in Settings.</string>
+    <string name="intro_reminder_text">A daily nudge to log your spends, skipped on days you\'ve already logged one. Reply “120 food” to log a spend without opening the app.</string>
+    <string name="intro_reminder_blocked">Android isn\'t letting DayPurse show notifications. Allow them in the phone\'s settings, then try again.</string>
 
     <!-- Currency -->
     <string name="currency_title">Currency</string>
@@ -340,7 +348,7 @@
     <!-- Payment notifications -->
     <string name="settings_section_payments">Payments</string>
     <string name="payments_title">Payment notifications</string>
-    <string name="payments_lite_hint">Not in DayPurse Lite. Get the full version from F-Droid or Google Play to spot UPI and bank payments.</string>
+    <string name="payments_lite_hint">Not in DayPurse Lite. The full version can spot UPI and bank payments. Tap to see where to get it.</string>
     <string name="payments_hint_off">Spot payments in UPI and bank notifications</string>
     <plurals name="payments_hint_on">
         <item quantity="one">On · reading %d app</item>

@@ -24,14 +24,15 @@ import bizappz.daypurse.DayPurseApplication
 import bizappz.daypurse.R
 import bizappz.daypurse.data.backup.BackupException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.IOException
 
 /**
  * First launch only: restore a backup instead of setting up from scratch (e.g. after moving to a
- * new phone, or switching between the F-Droid and Play builds, which can't update each other).
- * Once the backup's budget is in, the app opens by itself.
+ * new phone). Reminder and payment settings aren't part of a backup, so [FeatureIntroScreen] still
+ * comes next.
  */
 @Composable
 fun RestoreBackupButton(modifier: Modifier = Modifier) {
@@ -44,13 +45,13 @@ fun RestoreBackupButton(modifier: Modifier = Modifier) {
         uri ?: return@rememberLauncherForActivityResult
         busy = true
         scope.launch {
-            val error = withContext(Dispatchers.IO) {
+            // This screen closes as soon as the budget is in, so don't let that cancel the rest.
+            val error = withContext(NonCancellable + Dispatchers.IO) {
                 runCatching {
                     val text = context.contentResolver.openInputStream(uri)?.use { it.bufferedReader().readText() }
                         ?: throw IOException("Can't open file")
                     val meta = container.backupManager.importJson(text)
                     container.settingsRepository.setCurrency(meta.currencyCode)
-                    container.settingsRepository.setOnboardingCompleted(true)
                 }.exceptionOrNull()
             }
             busy = false

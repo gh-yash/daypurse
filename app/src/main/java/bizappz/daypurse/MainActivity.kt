@@ -29,6 +29,7 @@ import bizappz.daypurse.ui.DayPurseApp
 import bizappz.daypurse.ui.format.LocalMoneyFormatter
 import bizappz.daypurse.ui.format.MoneyFormatter
 import bizappz.daypurse.ui.setup.BudgetSetupScreen
+import bizappz.daypurse.ui.setup.FeatureIntroScreen
 import bizappz.daypurse.ui.theme.DayPurseTheme
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.map
@@ -103,6 +104,9 @@ class MainActivity : ComponentActivity() {
                     } else if (b.value == null) {
                         // First launch: set up a budget before anything else.
                         BudgetSetupScreen(onDone = {})
+                    } else if (!s.onboardingCompleted) {
+                        // Then point out the optional features, once.
+                        FeatureIntroScreen(s)
                     } else {
                         DayPurseApp()
                     }

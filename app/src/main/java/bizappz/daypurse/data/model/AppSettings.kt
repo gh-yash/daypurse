@@ -11,6 +11,7 @@ data class AppSettings(
     val pureBlack: Boolean = false,
     /** ISO 4217 code, or null to show plain numbers. */
     val currencyCode: String? = null,
+    /** First launch is finished: a budget is set up and the optional features were shown. */
     val onboardingCompleted: Boolean = false,
     val reminderEnabled: Boolean = false,
     /** Minutes after midnight, e.g. 21:00 -> 1260. */

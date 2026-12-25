@@ -5,6 +5,16 @@ All notable changes to DayPurse are listed here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- First launch now introduces payment notifications and the daily reminder after you set up a budget. Turn on either,
+  or skip both; they stay in Settings.
+
+### Changed
+
+- The first screen says what DayPurse does: "Know what you can spend today".
+- Turning on payment spotting asks for one permission at a time.
+
 ## [1.0.0] - 2026-11-25
 
 First public release.
