@@ -1,0 +1,5 @@
+Easier to find what DayPurse can do. After you set up a budget, you can now turn on:
+• Payment notifications: spots UPI and bank payments and asks before logging them
+• Daily reminder: a nudge to log your spends, at a time you choose
+
+Both are optional, and you can change them any time in Settings. As always: offline, no ads, no tracking.

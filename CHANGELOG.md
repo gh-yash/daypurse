@@ -5,6 +5,8 @@ All notable changes to DayPurse are listed here. The format follows
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-25
+
 ### Added
 
 - First launch now introduces payment notifications and the daily reminder after you set up a budget. Turn on either,
@@ -33,5 +35,6 @@ First public release.
 - DayPurse Lite: the same app without payment spotting, for installing the APK directly.
 - Reproducible builds, so F-Droid can ship the same signed APK as the GitHub release.
 
-[Unreleased]: https://github.com/gh-yash/daypurse/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/gh-yash/daypurse/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/gh-yash/daypurse/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/gh-yash/daypurse/releases/tag/v1.0.0
